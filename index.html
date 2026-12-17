@@ -1312,8 +1312,9 @@
   var customLines = []; // {id, name, detail}
   var pickQty = { "badge-set":1, "photo-lamp":1, "photo-keychain":1, "mini-moon":1, "ghost-girl":1, "heart-organizer":1, "woman-book":1, "till-death":1, "cozy-anime":1, "loving-couple":1 };
   // Customizable items: each one needs a photo upload before it can be ordered.
-  // The chosen File objects are held in memory and uploaded with the order
-  // via Basin when the customer taps Done on the payment page.
+  // The prepared (shrunk — see preparePhoto) File objects are held in memory
+  // and uploaded with the order via Basin when the customer taps Done on the
+  // payment page.
   var CUSTOMIZABLE = { "photo-lamp": true, "photo-keychain": true, "mini-moon": true };
   // Per-unit photo slots: photoSlots[id] holds one entry per unit of that item
   // in the cart — {name, file, url} once a photo is chosen, null while that
@@ -1337,15 +1338,105 @@
     slotsFor(id).forEach(function(s){ if (s && s.url) URL.revokeObjectURL(s.url); });
     photoSlots[id] = [];
   }
-  function setSlotPhoto(id, idx, file){
+  // ---- Photo preparation -------------------------------------------------
+  // Every customer photo (lamp/keychain photo, payment screenshot, review
+  // photo) is shrunk on the device BEFORE it is stored, previewed or
+  // uploaded. A phone camera photo is 12–48 megapixels: decoded in the
+  // browser it takes 50–200 MB, and holding the originals for the preview,
+  // the order-sheet thumbnail and the upload all at once is what made
+  // iPhone Safari kill this page ("A problem repeatedly occurred") when a
+  // photo was added to an order. The prepared copy is capped at 2048 px on
+  // its long edge — still roughly 350 dpi across a 15 cm lamp — and
+  // re-encoded as JPEG, so previews stay light and the Basin upload is a
+  // small fraction of the original size. An image already within the cap
+  // is kept exactly as picked. If any step fails (a format this browser
+  // cannot decode, e.g. HEIC in a desktop browser), the original file is
+  // used unchanged.
+  var PHOTO_MAX_EDGE = 2048;
+  var prepSeq = 0; // token counter so a slow preparation can't overwrite a newer pick
+  function preparedPhotoName(name){
+    var base = (name || "photo").replace(/\.[^\/.]+$/, "");
+    return (base || "photo") + ".jpg";
+  }
+  function preparePhoto(file, done){
+    if (!file || !/^image\//.test(file.type || "")){ done(file); return; }
+    var settled = false;
+    function once(f){ if (!settled){ settled = true; done(f); } }
+    function render(source, w, h, cleanup){
+      var scale = Math.min(1, PHOTO_MAX_EDGE / Math.max(w, h));
+      if (scale >= 1){ cleanup(); once(file); return; }
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
+      var ctx = canvas.getContext("2d");
+      if (!ctx){ cleanup(); once(file); return; }
+      try { ctx.drawImage(source, 0, 0, canvas.width, canvas.height); }
+      catch (e) { cleanup(); once(file); return; }
+      cleanup(); // the pixels are on the canvas now — release the full-size source
+      if (!canvas.toBlob){ once(file); return; }
+      try {
+        canvas.toBlob(function(blob){
+          if (!blob){ once(file); return; }
+          var out = blob;
+          try { out = new File([blob], preparedPhotoName(file.name), { type: "image/jpeg", lastModified: Date.now() }); } catch (e) {}
+          canvas.width = 0; canvas.height = 0; // release the canvas backing store
+          once(out);
+        }, "image/jpeg", 0.88);
+      } catch (e) { once(file); }
+    }
+    function viaImage(){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        var w = img.naturalWidth, h = img.naturalHeight;
+        if (!w || !h){ URL.revokeObjectURL(url); once(file); return; }
+        render(img, w, h, function(){ URL.revokeObjectURL(url); });
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); once(file); };
+      img.src = url;
+    }
+    function viaBitmap(){
+      if (!window.createImageBitmap){ viaImage(); return; }
+      var attempt;
+      try { attempt = createImageBitmap(file, { imageOrientation: "from-image" }); }
+      catch (e) {
+        try { attempt = createImageBitmap(file); } catch (e2) { viaImage(); return; }
+      }
+      if (!attempt || typeof attempt.then !== "function"){ viaImage(); return; }
+      attempt.then(function(bmp){
+        if (!bmp || !bmp.width || !bmp.height){ if (bmp && bmp.close) bmp.close(); viaImage(); return; }
+        render(bmp, bmp.width, bmp.height, function(){ if (bmp.close) bmp.close(); });
+      }, function(){
+        // The options form was rejected — retry bare, then fall back to <img>.
+        try {
+          createImageBitmap(file).then(function(bmp){
+            if (!bmp || !bmp.width || !bmp.height){ if (bmp && bmp.close) bmp.close(); viaImage(); return; }
+            render(bmp, bmp.width, bmp.height, function(){ if (bmp.close) bmp.close(); });
+          }, function(){ viaImage(); });
+        } catch (e) { viaImage(); }
+      });
+    }
+    viaBitmap();
+  }
+  // Stores a picked photo in a cart slot — after preparation. The slot sits
+  // in a {processing:true} state until the prepared copy lands, so the item
+  // can't be ordered (and the page can't be weighed down) by the raw file.
+  function setSlotPhoto(id, idx, file, after){
     var arr = syncSlots(id);
     var old = arr[idx];
     if (old && old.url) URL.revokeObjectURL(old.url);
-    arr[idx] = { name: file.name, file: file, url: URL.createObjectURL(file) };
+    var marker = { processing: true, seq: ++prepSeq };
+    arr[idx] = marker;
+    preparePhoto(file, function(prepared){
+      var cur = slotsFor(id);
+      if (cur[idx] !== marker) return; // slot changed or item removed meanwhile
+      cur[idx] = { name: (prepared && prepared.name) || file.name, file: prepared, url: URL.createObjectURL(prepared) };
+      if (after) after();
+    });
   }
   // Payment-proof screenshot chosen on the payment page (held in memory like
   // the custom photos, and uploaded with the order via Basin on Done).
-  var proofName = "", proofUrl = "", proofFile = null;
+  var proofName = "", proofUrl = "", proofFile = null, proofSeq = 0;
   // Basin automatic order submission — sent the moment Done is tapped on the
   // payment page, so the shop is alerted by email even if the customer never
   // taps a message button afterwards. Form: "YEG Prints Website Orders".
@@ -1564,20 +1655,24 @@
           row.insertBefore(img, row.firstChild);
         }
         row.querySelector(".u-name span").textContent = shortName + " — Photo " + (idx + 1) + " of " + slots.length;
+        var busy = !!(slot && slot.processing);
         var small = row.querySelector(".u-name small");
-        small.textContent = has ? "Photo: " + slot.name : "No photo yet — required";
+        small.textContent = busy ? "Preparing photo…" : (has ? "Photo: " + slot.name : "No photo yet — required");
         small.classList.toggle("ok", has);
         var btn = row.querySelector("button");
-        btn.textContent = has ? "Change" : "Upload photo";
+        btn.textContent = busy ? "Preparing…" : (has ? "Change" : "Upload photo");
+        btn.disabled = busy;
         var input = document.createElement("input");
         input.type = "file"; input.accept = "image/*"; input.hidden = true;
         btn.addEventListener("click", function(){ input.click(); });
         input.addEventListener("change", function(){
           var f = input.files && input.files[0];
           if (!f) return;
-          setSlotPhoto(id, idx, f);
-          renderSheet();
-          toast("Photo " + (idx + 1) + " added for " + shortName);
+          setSlotPhoto(id, idx, f, function(){
+            renderSheet();
+            toast("Photo " + (idx + 1) + " added for " + shortName);
+          });
+          renderSheet(); // show the "Preparing photo…" state right away
         });
         row.appendChild(input);
         rows.appendChild(row);
@@ -1707,10 +1802,12 @@
       var wrap = document.createElement("div"); wrap.className = "custom-slot";
       var label = document.createElement("p"); label.className = "slot-label";
       label.textContent = pendingSlots.length > 1 ? ("Photo " + (i + 1) + " of " + pendingSlots.length) : "Your photo";
+      var ready = !!(slot && slot.name), busy = !!(slot && slot.processing);
       var pick = document.createElement("button");
       pick.type = "button";
-      pick.className = "file-pick" + (slot ? " has-photo" : "");
-      pick.innerHTML = "<span>📷 " + (slot ? "Change this photo" : ("Upload photo" + (pendingSlots.length > 1 ? " " + (i + 1) : ""))) + "</span><span class=\"fp-sub\">Tap to pick a photo from your phone or computer</span>";
+      pick.className = "file-pick" + (ready ? " has-photo" : "");
+      pick.disabled = busy;
+      pick.innerHTML = "<span>📷 " + (busy ? "Preparing photo…" : (ready ? "Change this photo" : ("Upload photo" + (pendingSlots.length > 1 ? " " + (i + 1) : "")))) + "</span><span class=\"fp-sub\">" + (busy ? "Shrinking it so your phone handles it easily" : "Tap to pick a photo from your phone or computer") + "</span>";
       var input = document.createElement("input");
       input.type = "file"; input.accept = "image/*"; input.hidden = true;
       pick.addEventListener("click", function(){ input.click(); });
@@ -1719,12 +1816,18 @@
         if (!f) return;
         var old = pendingSlots[i];
         if (old && old.url) URL.revokeObjectURL(old.url);
-        pendingSlots[i] = { name: f.name, file: f, url: URL.createObjectURL(f) };
+        var marker = { processing: true, seq: ++prepSeq };
+        pendingSlots[i] = marker;
         document.getElementById("lamp-photo-msg").classList.remove("show");
         renderCustomSlots(); updateCustomConfirm();
+        preparePhoto(f, function(prepared){
+          if (pendingSlots[i] !== marker) return; // dialog closed or slot re-picked meanwhile
+          pendingSlots[i] = { name: (prepared && prepared.name) || f.name, file: prepared, url: URL.createObjectURL(prepared) };
+          renderCustomSlots(); updateCustomConfirm();
+        });
       });
       wrap.appendChild(label); wrap.appendChild(pick); wrap.appendChild(input);
-      if (slot){
+      if (ready){
         var img = document.createElement("img");
         img.className = "photo-preview show"; img.src = slot.url;
         img.alt = "Preview of photo " + (i + 1) + " for your custom item";
@@ -2129,18 +2232,28 @@
   proofInput.addEventListener("change", function(){
     var f = proofInput.files && proofInput.files[0];
     if (!f) return;
-    proofName = f.name;
-    proofFile = f;
-    if (proofUrl) URL.revokeObjectURL(proofUrl);
-    proofUrl = URL.createObjectURL(f);
-    proofPreview.src = proofUrl;
-    proofPreview.classList.add("show");
+    var seq = ++proofSeq;
+    proofName = ""; proofFile = null;
+    if (proofUrl){ URL.revokeObjectURL(proofUrl); proofUrl = ""; }
+    proofPreview.classList.remove("show");
+    proofPreview.removeAttribute("src");
+    proofPick.classList.remove("has-photo");
     proofNameEl.hidden = false;
-    proofNameEl.textContent = "Screenshot: " + proofName;
-    proofPick.classList.add("has-photo");
-    document.getElementById("proof-msg").classList.remove("show");
-    payDoneBtn.disabled = false;
-    toast("Payment screenshot added");
+    proofNameEl.textContent = "Preparing screenshot…";
+    payDoneBtn.disabled = true; // until the prepared copy is ready to upload
+    preparePhoto(f, function(prepared){
+      if (seq !== proofSeq) return; // superseded by a newer pick or a cleared cart
+      proofName = (prepared && prepared.name) || f.name;
+      proofFile = prepared;
+      proofUrl = URL.createObjectURL(prepared);
+      proofPreview.src = proofUrl;
+      proofPreview.classList.add("show");
+      proofNameEl.textContent = "Screenshot: " + proofName;
+      proofPick.classList.add("has-photo");
+      document.getElementById("proof-msg").classList.remove("show");
+      payDoneBtn.disabled = false;
+      toast("Payment screenshot added");
+    });
   });
   // Once an order is completed, empty the cart completely — items, custom
   // lines, stored photo files and the payment screenshot — so returning home
@@ -2158,6 +2271,7 @@
     customLines = [];
     nameLines = [];
     Object.keys(photoSlots).forEach(function(id){ clearPhotos(id); });
+    proofSeq++; // cancel any screenshot still being prepared
     proofName = ""; proofFile = null;
     if (proofUrl){ URL.revokeObjectURL(proofUrl); proofUrl = ""; }
     proofInput.value = "";
@@ -3130,7 +3244,7 @@
   // submission_type=review. It never touches the cart or the order flow.
   // Reviews are published to the page by the owner after a quick check. ----
   var reviewRating = 0;
-  var reviewPhotoFile = null, reviewPhotoUrl = "";
+  var reviewPhotoFile = null, reviewPhotoUrl = "", reviewSeq = 0;
   var starBtns = document.querySelectorAll("#review-stars [data-star]");
   function paintStars(){
     starBtns.forEach(function(b){
@@ -3154,19 +3268,29 @@
   reviewPhotoInput.addEventListener("change", function(){
     var f = reviewPhotoInput.files && reviewPhotoInput.files[0];
     if (!f) return;
-    reviewPhotoFile = f;
-    if (reviewPhotoUrl) URL.revokeObjectURL(reviewPhotoUrl);
-    reviewPhotoUrl = URL.createObjectURL(f);
-    reviewPhotoPreview.src = reviewPhotoUrl;
-    reviewPhotoPreview.classList.add("show");
+    var seq = ++reviewSeq;
+    reviewPhotoFile = null;
+    if (reviewPhotoUrl){ URL.revokeObjectURL(reviewPhotoUrl); reviewPhotoUrl = ""; }
+    reviewPhotoPreview.classList.remove("show");
+    reviewPhotoPreview.removeAttribute("src");
+    reviewPhotoPick.classList.remove("has-photo");
     reviewPhotoName.hidden = false;
-    reviewPhotoName.textContent = "Photo: " + f.name;
-    reviewPhotoPick.classList.add("has-photo");
+    reviewPhotoName.textContent = "Preparing photo…";
+    preparePhoto(f, function(prepared){
+      if (seq !== reviewSeq) return; // form cleared or a newer pick superseded this one
+      reviewPhotoFile = prepared;
+      reviewPhotoUrl = URL.createObjectURL(prepared);
+      reviewPhotoPreview.src = reviewPhotoUrl;
+      reviewPhotoPreview.classList.add("show");
+      reviewPhotoName.textContent = "Photo: " + ((prepared && prepared.name) || f.name);
+      reviewPhotoPick.classList.add("has-photo");
+    });
   });
   function clearReviewForm(){
     document.getElementById("review-name").value = "";
     document.getElementById("review-text").value = "";
     reviewRating = 0; paintStars();
+    reviewSeq++; // cancel any review photo still being prepared
     reviewPhotoFile = null;
     reviewPhotoInput.value = "";
     if (reviewPhotoUrl){ URL.revokeObjectURL(reviewPhotoUrl); reviewPhotoUrl = ""; }
