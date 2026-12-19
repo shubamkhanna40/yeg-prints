@@ -105,6 +105,7 @@
   .spec-list li{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;line-height:1.4}
   .spec-list li::before{content:"";flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-top:6px}
   .note-box{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.9rem;line-height:1.55;color:var(--ink)}
+  .xmas-note{background:var(--amber-bg);color:var(--amber);border-radius:12px;padding:12px 14px;font-weight:700;font-size:.95rem;line-height:1.55;margin:10px 0 0}
   @media(min-width:760px){
     .featured{display:grid;grid-template-columns:1.15fr 1fr}
     .featured img.photo{height:100%;aspect-ratio:auto}
@@ -687,6 +688,7 @@
           <span class="price">$40</span>
         </div>
         <h3 data-detail="photo-lamp">Your photo, printed into a glowing moon</h3>
+        <p class="xmas-note">🎄 Christmas orders: order your Custom Moon Photo Lamp by Dec 20 for pickup before Christmas — custom pieces take 3–6 days to make.</p>
         <button type="button" class="btn-customize" id="customize-lamp">📷 Customize photo — required</button>
         <div class="buy-row">
           <div class="stepper" aria-label="Quantity for Custom Moon Photo Lamp">
@@ -2642,6 +2644,7 @@
   var DETAILS = {
     "photo-lamp": {
       pid:"photo-lamp", kind:"custom", title:"Custom Moon Photo Lamp", priceLabel:"$40",
+      xmas:"🎄 Christmas orders: order your Custom Moon Photo Lamp by Dec 20 for pickup before Christmas — custom pieces take 3–6 days to make.",
       pills:[["Made to order","pill-order"],["Pickup in Edmonton","pill-pickup"]],
       customizeLabel:"📷 Customize photo — required",
       gallery:[
@@ -3090,6 +3093,10 @@
       pr.appendChild(pnote);
     }
     body.appendChild(pr);
+    if (d.xmas){
+      var xn = document.createElement("p"); xn.className = "xmas-note"; xn.textContent = d.xmas;
+      body.appendChild(xn);
+    }
     // Reviews row — tapping it jumps to the reviews section at the bottom of the shop.
     var rate = document.createElement("button"); rate.type = "button"; rate.className = "rating-row";
     rate.setAttribute("aria-label", "No reviews yet — go to the reviews section to read and write reviews");
