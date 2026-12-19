@@ -148,6 +148,10 @@
   .card .thumbs{flex-wrap:wrap}
   .card .thumbs button{flex:1 1 30%}
 
+  /* contact line under every product */
+  .product-contact{margin:10px 0 0;font-size:.85rem;line-height:1.45;color:var(--muted)}
+  .also-card .product-contact{margin:4px 0 0;font-size:.72rem;line-height:1.35}
+
   /* colour swatches */
   .colours{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .colours .lbl{font-weight:700;font-size:.9rem}
@@ -692,6 +696,7 @@
           </div>
           <button type="button" class="btn-add" id="add-lamp">Add to my order — $40</button>
         </div>
+        <p class="product-contact">Contact us at yegprintss@gmail.com</p>
       </div>
     </article>
   </section>
@@ -715,6 +720,7 @@
             </div>
             <button type="button" class="btn-add" data-add="badge-set">Add to my order — $15</button>
           </div>
+          <p class="product-contact">Contact us at yegprintss@gmail.com</p>
         </div>
       </article>
 
@@ -731,6 +737,7 @@
             </div>
             <button type="button" class="btn-add" data-customize="photo-keychain">Add to my order — $10</button>
           </div>
+          <p class="product-contact">Contact us at yegprintss@gmail.com</p>
         </div>
       </article>
 
@@ -742,6 +749,7 @@
           <h3 data-detail="name-keychain">Custom Name Keychain</h3>
           <div class="price-sm">$10</div>
           <button type="button" class="btn-customize" id="nk-open">Design your keychain — $10</button>
+          <p class="product-contact">Contact us at yegprintss@gmail.com</p>
         </div>
       </article>
 
@@ -758,6 +766,7 @@
             </div>
             <button type="button" class="btn-add" data-customize="mini-moon">Add to my order — $15</button>
           </div>
+          <p class="product-contact">Contact us at yegprintss@gmail.com</p>
         </div>
       </article>
 
@@ -774,6 +783,7 @@
             </div>
             <button type="button" class="btn-add" id="add-heart">Add to my order — $20</button>
           </div>
+          <p class="product-contact">Contact us at yegprintss@gmail.com</p>
         </div>
       </article>
 
@@ -792,6 +802,7 @@
             <button type="button" class="btn-add" data-add="wobbly-penguin">Add to my order — $20</button>
             <button type="button" class="btn-request" data-request="wobbly-penguin" hidden>Request to order — $20</button>
           </div>
+          <p class="product-contact">Contact us at yegprintss@gmail.com</p>
         </div>
       </article>
 
@@ -806,6 +817,7 @@
             <a class="btn btn-wa" href="https://wa.me/17802374476?text=Hi%20YEG%20Prints!%20I%27d%20like%20to%20ask%20about%20an%20everyday%203D%20print." target="_blank" rel="noopener">WhatsApp</a>
             <a class="btn btn-email" href="mailto:Yegprintss@gmail.com">Email</a>
           </div>
+          <p class="product-contact">Contact us at yegprintss@gmail.com</p>
         </div>
       </article>
 
@@ -831,6 +843,7 @@
             </div>
             <button type="button" class="btn-add" data-add="ghost-girl">Add to my order — $15</button>
           </div>
+          <p class="product-contact">Contact us at yegprintss@gmail.com</p>
         </div>
       </article>
 
@@ -848,6 +861,7 @@
             <button type="button" class="btn-add" data-add="woman-book">Add to my order — $15</button>
             <button type="button" class="btn-request" data-request="woman-book" hidden>Request to order — $15</button>
           </div>
+          <p class="product-contact">Contact us at yegprintss@gmail.com</p>
         </div>
       </article>
 
@@ -865,6 +879,7 @@
             <button type="button" class="btn-add" data-add="till-death">Add to my order — $15</button>
             <button type="button" class="btn-request" data-request="till-death" hidden>Request to order — $15</button>
           </div>
+          <p class="product-contact">Contact us at yegprintss@gmail.com</p>
         </div>
       </article>
 
@@ -882,6 +897,7 @@
             <button type="button" class="btn-add" data-add="cozy-anime">Add to my order — $15</button>
             <button type="button" class="btn-request" data-request="cozy-anime" hidden>Request to order — $15</button>
           </div>
+          <p class="product-contact">Contact us at yegprintss@gmail.com</p>
         </div>
       </article>
 
@@ -899,6 +915,7 @@
             <button type="button" class="btn-add" data-add="loving-couple">Add to my order — $15</button>
             <button type="button" class="btn-request" data-request="loving-couple" hidden>Request to order — $15</button>
           </div>
+          <p class="product-contact">Contact us at yegprintss@gmail.com</p>
         </div>
       </article>
     </div>
@@ -2987,7 +3004,8 @@
       var acBody = document.createElement("div"); acBody.className = "ac-body";
       var acName = document.createElement("div"); acName.className = "ac-name"; acName.textContent = od.title;
       var acPrice = document.createElement("div"); acPrice.className = "ac-price"; acPrice.textContent = od.priceLabel;
-      acBody.appendChild(acName); acBody.appendChild(acPrice);
+      var acContact = document.createElement("div"); acContact.className = "product-contact"; acContact.textContent = "Contact us at yegprintss@gmail.com";
+      acBody.appendChild(acName); acBody.appendChild(acPrice); acBody.appendChild(acContact);
       acard.appendChild(acBody);
       acard.addEventListener("click", function(){ openDetail(opid); });
       grid.appendChild(acard);
@@ -3094,6 +3112,8 @@
       var fl = document.createElement("p"); fl.className = "fulfil-line"; fl.textContent = flText;
       buy.appendChild(fl);
     }
+    var pc = document.createElement("p"); pc.className = "product-contact"; pc.textContent = "Contact us at yegprintss@gmail.com";
+    body.appendChild(pc);
     // Key points — the first few detail rows as quick bullets.
     if (d.details && d.details.length){
       var kp = document.createElement("ul"); kp.className = "key-points";
