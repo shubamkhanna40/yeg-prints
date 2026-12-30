@@ -1305,7 +1305,7 @@
     <h3>Prices &amp; payment</h3>
     <p>All prices are in Canadian dollars (CAD). Orders are prepaid by Interac e-Transfer to yegprintss@gmail.com before printing — a website can't take payment directly, so you send the e-Transfer from your own banking app and upload your payment screenshot on the payment page. Made-to-order items are priced and confirmed with you before you pay.</p>
     <h3>Ready-made vs custom &amp; personalized</h3>
-    <p>Some items are ready-made (for example, the Uber Badge Set and in-stock figurines). Others are made to order or personalized from your photo, name, or design. The rules below differ between the two, so please read the custom-items sections before ordering a personalized piece.</p>
+    <p>Some items are ready-made (for example, the Uber Badge Set and figurines). Others are made to order or personalized from your photo, name, or design. The rules below differ between the two, so please read the custom-items sections before ordering a personalized piece.</p>
     <h3>Cancellations</h3>
     <p>You can cancel free of charge any time before printing starts. Once printing has begun on your order, it can't be cancelled.</p>
     <h3>Custom &amp; personalized items — final sale</h3>
@@ -1335,8 +1335,8 @@
     "photo-lamp": { name:"Custom Moon Photo Lamp (made to order)", price:35 },
     "photo-keychain": { name:"Custom Photo Keychain (made to order)", price:10 },
     "mini-candle-moon": { name:"Custom Candle Light Mini Moon Lamp (made to order)", price:15 },
-    "ghostface-wobble-head": { name:"Ghostface Wobble Head", price:25, stock:1 },
-    "f14-tomcat": { name:"F-14 Tomcat Model Kit", price:20, stock:1 },
+    "ghostface-wobble-head": { name:"Ghostface Wobble Head", price:25 },
+    "f14-tomcat": { name:"F-14 Tomcat Model Kit", price:20 },
     "car-hang-jesus-single": { name:"Custom Car Hang — Jesus Heart — One-sided (made to order)", price:15 },
     "car-hang-jesus-double": { name:"Custom Car Hang — Jesus Heart — Double-sided (made to order)", price:20 },
     "car-hang-mahakal-single": { name:"Custom Car Hang — Mahakal — One-sided (made to order)", price:15 },
@@ -1349,16 +1349,16 @@
     "car-hang-punjab-double": { name:"Custom Car Hang — Punjab — Double-sided (made to order)", price:20 },
     "car-hanging-single": { name:"Custom Car Hang — One-sided (made to order)", price:15 },
     "car-hanging-double": { name:"Custom Car Hang — Double-sided (made to order)", price:20 },
-    "gyro-spinner": { name:"Gyro Fidget Spinner", price:15, stock:1 },
-    "lion-boss": { name:"Lion Boss — 3D Printed Figurine", price:15, stock:1 },
+    "gyro-spinner": { name:"Gyro Fidget Spinner", price:15 },
+    "lion-boss": { name:"Lion Boss — 3D Printed Figurine", price:15 },
     "name-keychain": { name:"Custom Name Keychain (made to order)", price:10 },
-    "wobbly-penguin": { name:"Wobbly Penguin (made to order)", price:20, stock:3 },
+    "wobbly-penguin": { name:"Wobbly Penguin (made to order)", price:20 },
     "badge-set":  { name:"Uber Badge Set (2 badges + 2 docks)", price:15 },
     "ghost-girl": { name:"Ghost Girl 01 — Seated Veil (made to order)", price:15 },
-    "woman-book": { name:"Woman with Book figurine (made to order)", price:15, stock:1 },
-    "till-death": { name:"Till Death Do Us Part figurine (made to order)", price:15, stock:1 },
-    "cozy-anime": { name:"Cozy Anime Girl figurine (made to order)", price:15, stock:1 },
-    "loving-couple": { name:"Loving Couple figurine (made to order)", price:15, stock:1 },
+    "woman-book": { name:"Woman with Book figurine (made to order)", price:15 },
+    "till-death": { name:"Till Death Do Us Part figurine (made to order)", price:15 },
+    "cozy-anime": { name:"Cozy Anime Girl figurine (made to order)", price:15 },
+    "loving-couple": { name:"Loving Couple figurine (made to order)", price:15 },
     "heart-red":  { name:"Heart Desk Organizer — Red (made to order)", price:20 },
     "heart-black":{ name:"Heart Desk Organizer — Black (made to order)", price:20 },
     "custom-idea":{ name:"Custom idea / model print", price:null }
@@ -1556,13 +1556,12 @@
     t += nameLines.length * NK_PRICE;
     return t;
   }
-  // Stock handling — only the four white figurines carry a stock count (1 each).
-  // A figurine is sold out when its in-stock unit is already in the cart, or
-  // when a completed order took it earlier in this session.
+  // Sold-out state REMOVED (Shub, Dec 30, 2026): "Never say sold out when
+  // someone added anything — even if we have just one, never show sold out,
+  // we'll just make it." Everything is made to order and always orderable;
+  // this stays as a stub so the older callers keep working.
   function isSoldOut(id){
-    var p = PRODUCTS[id];
-    if (!p || !p.stock) return false;
-    return !!soldSession[id] || (cart[id] || 0) >= p.stock;
+    return false;
   }
   function paintFigurineCards(){
     Object.keys(PRODUCTS).forEach(function(id){
@@ -2945,13 +2944,13 @@
         { src:"assets/wobbly-penguin-2.webp", alt:"One Wobbly Penguin on a white marble surface — a bright blue 3D-printed penguin with a white belly, orange beak and happy closed eyes" },
         { src:"assets/wobbly-penguin-3.webp", alt:"The Wobbly Penguin wobbling on a white marble surface — tipped to the side, it rocks and pops back upright on its rounded base", caption:"Watch it wobble — it always pops back up" }
       ],
-      desc:"🐧 The Wobbly Penguin — push it, tip it, knock it over… it always pops back up!\n\nThis little penguin is 3D printed here in Edmonton by YEG Prints. Its weighted, rounded base makes it self-righting, so it wobbles and dances back upright every time — weirdly satisfying, and very hard to stop playing with.\n\n• Bright blue body, white belly, orange beak\n• About 7 cm tall — perfect desk, shelf or car-dash size\n• Smooth, sturdy print with a nice solid feel in the hand\n• A fun gift or stocking stuffer for penguin lovers of any age\n\n$20 each. Only 3 ready right now — once they're gone, more are made to order (2–4 days).\n\n📍 Pickup in Edmonton\n🚗 Free Edmonton delivery on orders $50+\n🍁 Canada only\n\nSee the whole shop: https://shubamkhanna40.github.io/yeg-prints/",
+      desc:"🐧 The Wobbly Penguin — push it, tip it, knock it over… it always pops back up!\n\nThis little penguin is 3D printed here in Edmonton by YEG Prints. Its weighted, rounded base makes it self-righting, so it wobbles and dances back upright every time — weirdly satisfying, and very hard to stop playing with.\n\n• Bright blue body, white belly, orange beak\n• About 7 cm tall — perfect desk, shelf or car-dash size\n• Smooth, sturdy print with a nice solid feel in the hand\n• A fun gift or stocking stuffer for penguin lovers of any age\n\n$20 each, made to order — ready in 3–6 days.\n\n📍 Pickup in Edmonton\n🚗 Free Edmonton delivery on orders $50+\n🍁 Canada only\n\nSee the whole shop: https://shubamkhanna40.github.io/yeg-prints/",
       details:[
         ["Colours","Bright blue body, white belly, orange beak"],
         ["Height","About 7 cm tall — perfect desk, shelf or car-dash size"],
         ["Feel","Smooth, sturdy print with a nice solid feel in the hand"],
         ["Gift","A fun gift or stocking stuffer for penguin lovers of any age"],
-        ["Stock","3 in stock — once they're gone, more are made to order (2–4 days) at the same $20"],
+        ["Making time","Made to order — ready in 3–6 days"],
         ["Made","Printed in Edmonton"]
       ]
     },
@@ -2984,7 +2983,7 @@
         ["Material","White PLA"],
         ["Height","About 12 cm tall"],
         ["Base","Round display base"],
-        ["Stock","1 in stock — when it's gone, you can request one printed to order at the same $15"],
+        ["Making time","Made to order — ready in 3–6 days"],
         ["Made","Printed in Edmonton"]
       ]
     },
@@ -3001,7 +3000,7 @@
         ["Material","White PLA"],
         ["Height","About 12 cm tall"],
         ["Base","Flared base formed by the cloaks"],
-        ["Stock","1 in stock — when it's gone, you can request one printed to order at the same $15"],
+        ["Making time","Made to order — ready in 3–6 days"],
         ["Made","Printed in Edmonton"]
       ]
     },
@@ -3019,7 +3018,7 @@
         ["Material","White PLA"],
         ["Height","About 12 cm tall"],
         ["Base","Brick wall seat"],
-        ["Stock","1 in stock — when it's gone, you can request one printed to order at the same $15"],
+        ["Making time","Made to order — ready in 3–6 days"],
         ["Made","Printed in Edmonton"]
       ]
     },
@@ -3036,7 +3035,7 @@
         ["Material","White PLA"],
         ["Height","About 12 cm tall"],
         ["Base","Round base formed by the gown"],
-        ["Stock","1 in stock — when it's gone, you can request one printed to order at the same $15"],
+        ["Making time","Made to order — ready in 3–6 days"],
         ["Made","Printed in Edmonton"]
       ]
     },
@@ -3049,12 +3048,12 @@
         { src:"assets/lion-boss-3.webp", alt:"Lion Boss figurine, right side view: the matte black lion in profile from the other side, standing on his oval base" },
         { src:"assets/lion-boss-4.webp", alt:"Lion Boss figurine, back view: the back of the matte black lion's mane and long coat, standing on his oval base" }
       ],
-      desc:"🦁 The Lion Boss — a lion who runs the place. A matte black lion in a sharp suit and long coat, hands in his pockets like he owns the room, standing on his own oval base.\n\n• Matte black finish — mane, suit and coat detail\n• About 13 cm tall in total — the lion on his base\n• Stands solid on a desk, shelf or counter\n• A fun gift for lion lovers and anyone with boss energy\n\n$15 each. 1 ready right now — once it's gone, more are made to order at the same price.\n\n📍 Pickup in Alces, Edmonton\n🚗 Free Edmonton delivery on orders $50+\n🍁 Canada only\n\nSee the whole shop: https://shubamkhanna40.github.io/yeg-prints/",
+      desc:"🦁 The Lion Boss — a lion who runs the place. A matte black lion in a sharp suit and long coat, hands in his pockets like he owns the room, standing on his own oval base.\n\n• Matte black finish — mane, suit and coat detail\n• About 13 cm tall in total — the lion on his base\n• Stands solid on a desk, shelf or counter\n• A fun gift for lion lovers and anyone with boss energy\n\n$15 each, made to order — ready in 3–6 days.\n\n📍 Pickup in Alces, Edmonton\n🚗 Free Edmonton delivery on orders $50+\n🍁 Canada only\n\nSee the whole shop: https://shubamkhanna40.github.io/yeg-prints/",
       details:[
         ["Material","Matte black PLA"],
         ["Height","About 13 cm tall in total — lion on his base"],
         ["Base","Oval display base included"],
-        ["Stock","1 in stock — when it's gone, you can request one printed to order at the same $15"],
+        ["Making time","Made to order — ready in 3–6 days"],
         ["Made","Printed in Edmonton"]
       ]
     },
@@ -3065,13 +3064,13 @@
         { src:"assets/gyro-spinner-1.webp", alt:"Gyro Fidget Spinner, flat lay: four gyro fidget spinners with a red & yellow flame design lying on a wooden table" },
         { src:"assets/gyro-spinner-2.webp", alt:"Gyro Fidget Spinner, standing view: flame-design spinners standing on edge on a wooden table, showing the layered red & yellow gyro rings" }
       ],
-      desc:"🌀 The Gyro Fidget Spinner — heavy, smooth and hard to put down. A gyro-style fidget spinner in a red & yellow flame design — it looks like a ring of fire when it spins.\n\n• Fire look — red & yellow flame design\n• Heavy, solid feel — good quality print\n• Smooth, long spin\n• About 9 cm across — desk, pocket and backpack size\n\n$15 each. 1 ready right now — once it's gone, more are made to order at the same price.\n\n📍 Pickup in Alces, Edmonton\n🚗 Free Edmonton delivery on orders $50+\n🍁 Canada only\n\nSee the whole shop: https://shubamkhanna40.github.io/yeg-prints/",
+      desc:"🌀 The Gyro Fidget Spinner — heavy, smooth and hard to put down. A gyro-style fidget spinner in a red & yellow flame design — it looks like a ring of fire when it spins.\n\n• Fire look — red & yellow flame design\n• Heavy, solid feel — good quality print\n• Smooth, long spin\n• About 9 cm across — desk, pocket and backpack size\n\n$15 each, made to order — ready in 3–6 days.\n\n📍 Pickup in Alces, Edmonton\n🚗 Free Edmonton delivery on orders $50+\n🍁 Canada only\n\nSee the whole shop: https://shubamkhanna40.github.io/yeg-prints/",
       details:[
         ["Material","Red & yellow PLA"],
         ["Size","About 9 cm across, 14 mm thick"],
         ["Design","Flame design — red & yellow fire look"],
         ["Spin","Smooth, long spin with a solid, heavy feel"],
-        ["Stock","1 in stock — when it's gone, you can request one printed to order at the same $15"],
+        ["Making time","Made to order — ready in 3–6 days"],
         ["Made","Printed in Edmonton"]
       ]
     },
@@ -3082,13 +3081,13 @@
         { src:"assets/ghostface-wobble-head-1.webp", alt:"Ghostface Wobble Head figurine on a car dashboard, with big yellow arrows around the head showing that it wobbles; white mask, black hooded robe" },
         { src:"assets/ghostface-wobble-head-2.webp", alt:"Ghostface Wobble Head figurine, front and back views on a grey studio background: the white mask and black robe from the front, the smooth black hooded head from the back" }
       ],
-      desc:"👻 The Ghostface Wobble Head — the head wobbles and bobbles! Put it on your car dashboard, desk or shelf and watch it go.\n\n• The head wobbles & bobbles\n• About 13 cm tall\n• Black & white, just like the movies\n• Want a different character? We can customize this wobble head to ANY character you want — send us a message and we will make it for you\n\n$25 each. 1 ready right now — once it's gone, more are made to order at the same price.\n\n📍 Pickup in Alces, Edmonton\n🚗 Free Edmonton delivery on orders $50+\n🍁 Canada only\n\nSee the whole shop: https://shubamkhanna40.github.io/yeg-prints/",
+      desc:"👻 The Ghostface Wobble Head — the head wobbles and bobbles! Put it on your car dashboard, desk or shelf and watch it go.\n\n• The head wobbles & bobbles\n• About 13 cm tall\n• Black & white, just like the movies\n• Want a different character? We can customize this wobble head to ANY character you want — send us a message and we will make it for you\n\n$25 each, made to order — ready in 3–6 days.\n\n📍 Pickup in Alces, Edmonton\n🚗 Free Edmonton delivery on orders $50+\n🍁 Canada only\n\nSee the whole shop: https://shubamkhanna40.github.io/yeg-prints/",
       details:[
         ["Material","Black & white PLA"],
         ["Size","About 13 cm tall"],
         ["Feature","The head wobbles & bobbles"],
         ["Custom","Can be made as any character you want — message us to order a custom one"],
-        ["Stock","1 in stock — when it's gone, you can request one printed to order at the same $25"],
+        ["Making time","Made to order — ready in 3–6 days"],
         ["Made","Printed in Edmonton"]
       ]
     },
@@ -3101,12 +3100,12 @@
         { src:"assets/f14-tomcat-2.webp", alt:"F-14 Tomcat model, assembled: the finished white jet with black canopy and black tail fins, seen from above" },
         { src:"assets/f14-tomcat-3.webp", alt:"F-14 Tomcat Model Kit parts frame: all the white jet parts on the frame, ready to snap off and build, with the black canopy, fuel tank and wheels" }
       ],
-      desc:"✈️ The F-14 Tomcat Model Kit — build it yourself. The parts come on the frame like a real model kit — snap the parts off and put the jet together.\n\n• White jet with black canopy and tail fins\n• Parts on the frame — snap off and assemble\n• Fun build for plane lovers\n• Great on a desk or shelf\n\n$20 each. 1 ready right now — once it's gone, more are made to order at the same price.\n\n📍 Pickup in Alces, Edmonton\n🚗 Free Edmonton delivery on orders $50+\n🍁 Canada only\n\nSee the whole shop: https://shubamkhanna40.github.io/yeg-prints/",
+      desc:"✈️ The F-14 Tomcat Model Kit — build it yourself. The parts come on the frame like a real model kit — snap the parts off and put the jet together.\n\n• White jet with black canopy and tail fins\n• Parts on the frame — snap off and assemble\n• Fun build for plane lovers\n• Great on a desk or shelf\n\n$20 each, made to order — ready in 3–6 days.\n\n📍 Pickup in Alces, Edmonton\n🚗 Free Edmonton delivery on orders $50+\n🍁 Canada only\n\nSee the whole shop: https://shubamkhanna40.github.io/yeg-prints/",
       details:[
         ["Material","White & black PLA"],
         ["Build","Model kit — parts on a frame, snap off and assemble"],
         ["Colours","White jet with black canopy and tail fins"],
-        ["Stock","1 in stock — when it's gone, you can request one printed to order at the same $20"],
+        ["Making time","Made to order — ready in 3–6 days"],
         ["Made","Printed in Edmonton"]
       ]
     },
@@ -3350,7 +3349,7 @@
       case "photo-keychain": case "mini-candle-moon": case "name-keychain":
         return "Made to order — small items are often ready in a day or two" + tail;
       case "woman-book": case "till-death": case "cozy-anime": case "loving-couple": case "wobbly-penguin": case "lion-boss": case "gyro-spinner": case "f14-tomcat": case "ghostface-wobble-head":
-        return (isSoldOut(d.pid) ? "Sold out — request to order and it's printed for you" : (PRODUCTS[d.pid].stock + " in stock")) + tail;
+        return "Made to order — ready in 3–6 days" + tail;
       default: return "Made to order in Edmonton" + tail;
     }
   }
@@ -3654,33 +3653,21 @@
       return;
     }
     if (d.kind === "figurine"){
-      var outNow = isSoldOut(pid);
+      // No stock, no sold-out, no request-only state (Shub, Dec 30, 2026):
+      // figurines are made to order and can always be added.
       var sl = document.createElement("p");
-      sl.className = "stock-line" + (outNow ? " out" : "");
-      sl.textContent = outNow ? "Sold out" : PRODUCTS[pid].stock + " in stock";
+      sl.className = "stock-line";
+      sl.textContent = "Made to order — ready in 3–6 days";
       buy.appendChild(sl);
       var rowF = document.createElement("div"); rowF.className = "buy-row";
-      var stF = makeDetailStepper(pid);
-      if (outNow) stF.style.display = "none";
-      rowF.appendChild(stF);
+      rowF.appendChild(makeDetailStepper(pid));
       var addF = document.createElement("button"); addF.type = "button"; addF.className = "btn-add";
       addF.textContent = "Add to my order — " + money(PRODUCTS[pid].price);
-      addF.hidden = outNow;
       addF.addEventListener("click", function(){
         addToCart(pid, null);
         renderDetail();
       });
       rowF.appendChild(addF);
-      var reqF = document.createElement("button"); reqF.type = "button"; reqF.className = "btn-request";
-      reqF.textContent = "Request to order — " + money(PRODUCTS[pid].price);
-      reqF.hidden = !outNow;
-      reqF.addEventListener("click", function(){
-        reqCart[pid] = (reqCart[pid] || 0) + 1;
-        refreshBar(); renderSheet();
-        toast(PRODUCTS[pid].name.replace(" (made to order)", "") + " added as a request — printed to order");
-        renderDetail();
-      });
-      rowF.appendChild(reqF);
       buy.appendChild(rowF);
       return;
     }
