@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
 <title>YEG Prints — 3D Prints in Edmonton</title>
 <meta name="description" content="YEG Prints — 3D printed gifts, figurines, custom photo lamps and Uber badge sets, made to order in Edmonton, Alberta. Email required to order. Pay by Interac e-Transfer. Orders under $50: pickup at 607 30 St SW, Edmonton. Orders $50+: Edmonton delivery the day your order is ready or the next day. Canada only." />
@@ -30,15 +30,7 @@
     --radius:18px; --shadow:0 10px 30px rgba(30,41,59,.12);
     --bottom-pad:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
   }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0d2136; --surface:#14304d; --surface-2:#1b4066;
-      --ink:#eaf4fc; --muted:#a9c6de; --line:#26507a;
-      --green:#5fd598; --green-bg:#123524;
-      --amber:#f2c14e; --amber-bg:#3a2c10;
-      --shadow:0 10px 30px rgba(0,0,0,.45);
-    }
-  }
+  
   *{box-sizing:border-box}
   [hidden]{display:none!important}
   html{scroll-behavior:smooth}
@@ -71,20 +63,14 @@
   .btn-ghost{background:#ffffff;color:var(--navy);border:1px solid var(--navy)}
   .hero-facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
   .hero-facts span{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:.82rem;font-weight:600;color:var(--ink)}
-  @media (prefers-color-scheme: dark){
-    .hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 62%,#2f8fd6 100%);color:#fff}
-    .hero h1 .accent{color:#a8d4f5}
-    .hero p{color:#d9ecfa}
-    .btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.35)}
-    .hero-facts span{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);color:#eaf5fe}
-  }
+  
 
   /* ---------- sections ---------- */
   section{padding:28px 0 6px}
   .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap}
   .sec-head h2{font-size:1.45rem;margin:0;font-weight:800}
   .sec-head .tag{font-size:.8rem;font-weight:700;color:var(--orange-dark);text-transform:uppercase;letter-spacing:.06em}
-  @media (prefers-color-scheme: dark){.sec-head .tag{color:var(--orange)}}
+  
   .sec-sub{color:var(--muted);margin:0 0 18px;line-height:1.55;max-width:40rem}
 
   /* ---------- featured ---------- */
@@ -137,7 +123,7 @@
   .stock-line.out::before{background:#c0392b}
   .btn-request{flex:1;background:var(--navy);color:#fff;border:0;border-radius:12px;font-weight:800;font-size:.95rem;padding:12px 14px;min-width:170px}
   .btn-request:active{background:var(--navy-2)}
-  @media (prefers-color-scheme: dark){.btn-request{background:var(--orange)}}
+  
 
   /* ---------- product grid ---------- */
   .grid{display:grid;grid-template-columns:1fr;gap:16px}
@@ -191,10 +177,10 @@
   .fulfil-card p{margin:0;color:var(--muted);font-size:.94rem;line-height:1.6}
   .fulfil-card .big{font-family:Archivo,sans-serif;font-weight:900;font-size:1.35rem;color:var(--ink);display:block;margin-bottom:4px}
   .fulfil-card a{color:var(--orange-dark);font-weight:700}
-  @media (prefers-color-scheme: dark){.fulfil-card a{color:var(--orange)}}
+  
   .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
   .step .num{width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:Archivo,sans-serif;font-weight:900;margin-bottom:10px}
-  @media (prefers-color-scheme: dark){.step .num{background:var(--orange)}}
+  
   .step h3{margin:0 0 6px;font-size:1.05rem}
   .step p{margin:0;color:var(--muted);font-size:.93rem;line-height:1.55}
 
@@ -210,13 +196,7 @@
   .chips{display:flex;flex-wrap:wrap;gap:8px}
   .chips button{background:var(--surface);border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:600;font-size:.88rem;min-height:40px}
   .chips button[aria-pressed="true"]{background:var(--orange);border-color:var(--orange)}
-  @media (prefers-color-scheme: dark){
-    .custom{background:var(--navy);color:#fff;border-color:transparent;box-shadow:none}
-    .custom p{color:#d6e9f8}
-    .custom textarea,.custom input,.custom select{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff}
-    .custom ::placeholder{color:#9dbfdd}
-    .chips button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff}
-  }
+  
 
   /* ---------- reviews ---------- */
   .review-empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:var(--radius);padding:20px;text-align:center;color:var(--muted);line-height:1.6;margin-bottom:16px}
@@ -245,7 +225,7 @@
   .review-status.show{display:block}
   .review-status.ok{background:var(--green-bg);color:var(--green);font-weight:700}
   .review-status.err{background:#fbe9e7;color:#c0392b;font-weight:700}
-  @media (prefers-color-scheme: dark){.review-status.err{background:#3d1a16;color:#ff9d8f}}
+  
 
   /* ---------- FAQ ---------- */
   details{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
@@ -261,8 +241,8 @@
   .social-links a{display:inline-flex;align-items:center;font-weight:700;text-decoration:none}
   .social-links a:hover{text-decoration:underline}
   .sheet .social-links a{color:var(--orange-dark);font-weight:700;text-decoration:none}
-  @media (prefers-color-scheme: dark){.sheet .social-links a{color:var(--orange)}}
-  @media (prefers-color-scheme: dark){footer a{color:var(--orange)}}
+  
+  
 
   /* ---------- sticky order bar ---------- */
   .orderbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--navy);color:#fff;padding:12px 16px calc(12px + var(--bottom-pad));box-shadow:0 -8px 24px rgba(0,0,0,.25)}
@@ -296,12 +276,12 @@
   .delivery-note.unlocked{background:var(--green-bg);color:var(--green)}
   .pay-box{border-radius:12px;padding:12px 14px;font-size:.92rem;line-height:1.6;margin:12px 0 2px;background:var(--surface-2);color:var(--ink)}
   .pay-box a{color:var(--orange-dark);font-weight:700;word-break:break-all}
-  @media (prefers-color-scheme: dark){.pay-box a{color:var(--orange)}}
+  
   .sheet input.field-error,.sheet textarea.field-error{border-color:#c0392b;box-shadow:0 0 0 2px rgba(192,57,43,.25)}
   .field-msg{color:#c0392b;font-size:.86rem;font-weight:700;margin:6px 0 0;display:none}
   .field-msg.show{display:block}
   .req{color:var(--orange-dark);font-weight:800}
-  @media (prefers-color-scheme: dark){.req{color:var(--orange)}}
+  
   .sheet label{display:block;font-weight:700;font-size:.9rem;margin:14px 0 6px}
   .sheet input,.sheet select,.sheet textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:12px 14px;font:inherit;min-height:48px}
   .send-label{font-weight:800;font-size:.92rem;margin:16px 0 0}
@@ -326,13 +306,13 @@
   .upload-row .u-name small{display:block;color:var(--muted);font-weight:600;word-break:break-all}
   .upload-row .u-name small.ok{color:var(--green)}
   .upload-row button{flex:0 0 auto;background:var(--navy);color:#fff;border:0;border-radius:9px;padding:9px 13px;font-weight:800;font-size:.88rem;min-height:42px}
-  @media (prefers-color-scheme: dark){.upload-row button{background:var(--orange)}}
+  
   .pay-action{margin-top:14px}
   .btn-pay{width:100%;background:var(--orange);color:#fff;border:0;border-radius:12px;font-weight:800;font-size:1rem;padding:13px 14px;min-height:50px;line-height:1.3}
   .btn-pay:active{background:var(--orange-dark)}
   .pay-status{color:var(--muted);font-size:.86rem;line-height:1.5;margin:8px 0 0}
   .pay-status a{color:var(--orange-dark);font-weight:700}
-  @media (prefers-color-scheme: dark){.pay-status a{color:var(--orange)}}
+  
   .empty{color:var(--muted);text-align:center;padding:18px 0 6px}
 
   .toast{position:fixed;left:50%;transform:translate(-50%,10px);bottom:calc(132px + var(--bottom-pad));z-index:80;background:var(--navy);color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;font-size:.92rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s ease}
@@ -396,8 +376,8 @@
   .nk-fonts button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 8px;font-size:1.02rem;min-height:48px;line-height:1.2}
   .nk-fonts button[aria-pressed="true"]{border-color:var(--orange);box-shadow:inset 0 0 0 1.5px var(--orange)}
   .line-item .edit{border:0;background:none;color:var(--orange-dark);font-weight:700;padding:8px;min-height:40px}
-  @media (prefers-color-scheme: dark){.line-item .edit{color:var(--orange)}}
-  @media (prefers-color-scheme: dark){.btn-customize{background:var(--orange)}}
+  
+  
   .upsell-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
   .upsell-row .u-name{flex:1;line-height:1.35;font-weight:600}
   .upsell-row .u-name small{display:block;color:var(--muted);font-weight:600}
@@ -406,7 +386,7 @@
   .upsell-away{font-family:Archivo,sans-serif;font-weight:900;font-size:1.3rem;margin:2px 0 6px}
   .btn-continue{width:100%;background:var(--surface-2);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;font-weight:800;margin-top:16px;padding:13px 18px}
   .btn-email{background:var(--navy);color:#fff}
-  @media (prefers-color-scheme: dark){.btn-email{background:var(--surface-2);color:var(--ink);border:1.5px solid var(--line)}}
+  
 
   /* ---------- full-screen pages (payment instructions + thank-you) ---------- */
   .page-view{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;display:none;padding:18px 18px calc(26px + var(--bottom-pad))}
@@ -418,7 +398,7 @@
   .pv-amount{font-family:Archivo,sans-serif;font-weight:900;font-size:2rem;margin:10px 0 2px}
   .pay-step{display:flex;gap:12px;margin:18px 0 0}
   .pay-step .num{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:Archivo,sans-serif;font-weight:900;flex:0 0 auto}
-  @media (prefers-color-scheme: dark){.pay-step .num{background:var(--orange)}}
+  
   .pay-step .ps-body{flex:1;min-width:0}
   .pay-step h3{margin:2px 0 4px;font-size:1.02rem}
   .pay-step p{margin:0;color:var(--muted);font-size:.93rem;line-height:1.55}
@@ -426,7 +406,7 @@
   .copy-row .val{flex:1;font-weight:700;word-break:break-all;min-width:0}
   .copy-row .val small{display:block;color:var(--muted);font-weight:600;font-size:.8rem}
   .btn-copy-sm{flex:0 0 auto;background:var(--navy);color:#fff;border:0;border-radius:9px;padding:10px 14px;font-weight:800;font-size:.88rem;min-height:44px}
-  @media (prefers-color-scheme: dark){.btn-copy-sm{background:var(--orange)}}
+  
   .btn-done{width:100%;background:var(--orange);color:#fff;border:0;border-radius:12px;font-weight:800;font-size:1.05rem;padding:14px 18px;min-height:52px;margin-top:18px}
   .btn-done:active{background:var(--orange-dark)}
   .btn-done:disabled{background:var(--surface-2);color:var(--muted)}
@@ -435,7 +415,7 @@
   .thanks-card h3{margin:0 0 6px;font-size:1.05rem}
   .thanks-card p{margin:0;color:var(--muted);font-size:.94rem;line-height:1.6}
   .btn-ig{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--navy);color:#fff;border-radius:12px;padding:13px 16px;font-weight:800;text-decoration:none;margin-top:10px;min-height:50px}
-  @media (prefers-color-scheme: dark){.btn-ig{background:var(--orange)}}
+  
   /* ---------- full-size photo viewer ---------- */
   .viewer{position:fixed;inset:0;z-index:90;background:rgba(8,25,41,.96);display:none;flex-direction:column;overscroll-behavior:contain}
   .viewer.open{display:flex}
@@ -641,10 +621,10 @@
   .text-page li{color:var(--muted);line-height:1.6;font-size:.95rem}
   .text-page ul,.text-page ol{margin:4px 0 10px 20px;padding:0}
   .text-page a{color:var(--orange-dark);font-weight:700}
-  @media (prefers-color-scheme: dark){.text-page a{color:var(--orange)}}
+  
   .foot-links{display:flex;flex-wrap:wrap;gap:6px 22px;margin:8px 0 4px}
   .foot-links button{background:none;border:0;color:var(--orange-dark);font-weight:700;padding:6px 0;min-height:44px;font-size:.95rem;font-family:inherit}
-  @media (prefers-color-scheme: dark){.foot-links button{color:var(--orange)}}
+  
 
 
   /* ---------- slim grid cards: photo + name only, details on tap ---------- */
@@ -3062,7 +3042,7 @@
         { src:"assets/car-hanging-2.webp", alt:"Custom Car Hang, front side: a black plaque with a yellow tiger face and the name AULAKH in white and yellow letters, standing on a wooden table — one customer's own design, shown as an example", caption:"Front side — example design (tiger)" },
         { src:"assets/car-hanging-3.webp", alt:"Custom Car Hang, back side: a black plaque with a rifle design in brown, black and white with the word MALWA under it, standing on a wooden table — one customer's own design, shown as an example", caption:"Back side — example design (rifle), on the double-sided plaque" }
       ],
-      desc:"Fully custom — send us your own design and we 3D print it as a car hang, 100 × 70 mm (10 cm tall × 7 cm wide), made to order in Edmonton. One-sided ($15) puts your design on the front; double-sided ($20) puts a design on the front and a design on the back — the photos show one customer's plaque: tiger on the front, rifle on the back. It hangs from your rear-view mirror through the hole at the top — use your own chain or cord, as a chain/cord is not included. Send us your design when you order and we make it for you.",
+      desc:"Fully custom — send us your own design and we 3D print it as a car hang, 100 × 70 mm (10 cm tall × 7 cm wide), made to order in Edmonton. One-sided ($15) puts your design on the front; double-sided ($20) puts a design on the front and a design on the back — the photos show one customer's plaque: tiger on the front, rifle on the back. It hangs from your rear-view mirror through the hole at the top — use your own chain or cord, as a chain/cord is not included. Send us your design when you order and we make it for you.\n\nWant it double-sided? Contact us at yegprintss@gmail.com.",
       details:[
         ["Size","100 × 70 mm (10 cm tall × 7 cm wide)"],
         ["Price","One-sided $15 · Double-sided $20"],
@@ -3083,7 +3063,7 @@
       gallery:[
         { src:"assets/car-hang-jesus-1.webp", alt:"Custom Car Hang — Jesus Heart: a dark heart outline with the word 'Jesus' in script along the bottom, hanging from a cord inside a car", caption:"Jesus Heart — hanging in the car" }
       ],
-      desc:"Custom car hang with our Jesus Heart design — an open heart outline with the word “Jesus” written in script along the bottom — 3D printed to order in Edmonton. One-sided ($15) puts the design on the front; double-sided ($20) puts a design on the front and a design on the back. It hangs from your rear-view mirror through the hole at the top — use your own chain or cord, as a chain/cord is not included. Send us your design when you order and we make it for you.",
+      desc:"Custom car hang with our Jesus Heart design — an open heart outline with the word “Jesus” written in script along the bottom — 3D printed to order in Edmonton. One-sided ($15) puts the design on the front; double-sided ($20) puts a design on the front and a design on the back. It hangs from your rear-view mirror through the hole at the top — use your own chain or cord, as a chain/cord is not included. Send us your design when you order and we make it for you.\n\nWant it double-sided? Contact us at yegprintss@gmail.com.",
       details:[
         ["Price","One-sided $15 · Double-sided $20"],
         ["Design","The Jesus Heart design shown in the photo — or your own design, sent to us when you order"],
@@ -3103,7 +3083,7 @@
       gallery:[
         { src:"assets/car-hang-mahakal-1.webp", alt:"Custom Car Hang — Mahakal: a black plaque with a white silhouette of Mahakal (Lord Shiva) holding a trident, with the word Mahakal written in Hindi script underneath, hanging from a cord", caption:"Mahakal — hanging up" }
       ],
-      desc:"Custom car hang with our Mahakal design — a white silhouette of Mahakal (Lord Shiva) holding his trident on a black plaque, with “महाकाल” (Mahakal) written underneath in Hindi script — 3D printed to order in Edmonton, 100 × 70 mm (10 cm tall × 7 cm wide). One-sided ($15) puts the design on the front; double-sided ($20) puts a design on the front and a design on the back. It hangs from your rear-view mirror through the hole at the top — use your own chain or cord, as a chain/cord is not included. Send us your design when you order and we make it for you.",
+      desc:"Custom car hang with our Mahakal design — a white silhouette of Mahakal (Lord Shiva) holding his trident on a black plaque, with “महाकाल” (Mahakal) written underneath in Hindi script — 3D printed to order in Edmonton, 100 × 70 mm (10 cm tall × 7 cm wide). One-sided ($15) puts the design on the front; double-sided ($20) puts a design on the front and a design on the back. It hangs from your rear-view mirror through the hole at the top — use your own chain or cord, as a chain/cord is not included. Send us your design when you order and we make it for you.\n\nWant it double-sided? Contact us at yegprintss@gmail.com.",
       details:[
         ["Size","100 × 70 mm (10 cm tall × 7 cm wide)"],
         ["Price","One-sided $15 · Double-sided $20"],
@@ -3124,7 +3104,7 @@
       gallery:[
         { src:"assets/car-hang-name-1.webp", alt:"Custom Car Hang — Custom Name: the name MATTHEW in blue block letters with a black outline, hanging from a car's rear-view mirror on a cord — an example name", caption:"Custom Name example — MATTHEW, hanging from the mirror" }
       ],
-      desc:"Custom car hang made with your name — give us any name and we make it in that name, in the colours you pick. The photo shows MATTHEW in blue with a black outline as an example. 3D printed to order in Edmonton. One-sided ($15) puts your name on the front; double-sided ($20) puts a name or design on the front and a name or design on the back. It hangs from your rear-view mirror through the loop at the top — use your own chain or cord, as a chain/cord is not included. Tell us the name when you order — write it in the note on the payment page or email it to yegprintss@gmail.com — and we make it for you.",
+      desc:"Custom car hang made with your name — give us any name and we make it in that name, in the colours you pick. The photo shows MATTHEW in blue with a black outline as an example. 3D printed to order in Edmonton. One-sided ($15) puts your name on the front; double-sided ($20) puts a name or design on the front and a name or design on the back. It hangs from your rear-view mirror through the loop at the top — use your own chain or cord, as a chain/cord is not included. Tell us the name when you order — write it in the note on the payment page or email it to yegprintss@gmail.com — and we make it for you.\n\nWant it double-sided? Contact us at yegprintss@gmail.com.",
       details:[
         ["Price","One-sided $15 · Double-sided $20"],
         ["Design","Any name you give us — made in your name, in the colours you pick"],
@@ -3144,7 +3124,7 @@
       gallery:[
         { src:"assets/car-hang-ride-1.webp", alt:"Custom Car Hang — My Ride My Rules: a round disc with the words 'My Ride My Rules' and a cartoon car with two passengers, hanging from a cord", caption:"My Ride My Rules — the round disc design" }
       ],
-      desc:"Custom car hang with our My Ride My Rules design — a round disc with the words “My Ride My Rules” and a cartoon car carrying two happy passengers, music notes in the air — 3D printed to order in Edmonton. One-sided ($15) puts the design on the front; double-sided ($20) puts a design on the front and a design on the back. It hangs from your rear-view mirror through the hole at the top — use your own chain or cord, as a chain/cord is not included. Send us your design when you order and we make it for you.",
+      desc:"Custom car hang with our My Ride My Rules design — a round disc with the words “My Ride My Rules” and a cartoon car carrying two happy passengers, music notes in the air — 3D printed to order in Edmonton. One-sided ($15) puts the design on the front; double-sided ($20) puts a design on the front and a design on the back. It hangs from your rear-view mirror through the hole at the top — use your own chain or cord, as a chain/cord is not included. Send us your design when you order and we make it for you.\n\nWant it double-sided? Contact us at yegprintss@gmail.com.",
       details:[
         ["Price","One-sided $15 · Double-sided $20"],
         ["Design","The My Ride My Rules design shown in the photo — or your own design, sent to us when you order"],
@@ -3164,7 +3144,7 @@
       gallery:[
         { src:"assets/car-hang-punjab-1.webp", alt:"Custom Car Hang — Punjab: a black Punjab map outline with the word Punjab in gold Punjabi script, a sword and an orange turban, hanging from a cord", caption:"Punjab — hanging on its cord" }
       ],
-      desc:"Custom car hang with our Punjab design — the outline of Punjab in black, with “ਪੰਜਾਬ” (Punjab) written across it in gold Punjabi script, a sword through the middle and an orange turban above — 3D printed to order in Edmonton. One-sided ($15) puts the design on the front; double-sided ($20) puts a design on the front and a design on the back. It hangs from your rear-view mirror through the loop at the top — use your own chain or cord, as a chain/cord is not included. Send us your design when you order and we make it for you.",
+      desc:"Custom car hang with our Punjab design — the outline of Punjab in black, with “ਪੰਜਾਬ” (Punjab) written across it in gold Punjabi script, a sword through the middle and an orange turban above — 3D printed to order in Edmonton. One-sided ($15) puts the design on the front; double-sided ($20) puts a design on the front and a design on the back. It hangs from your rear-view mirror through the loop at the top — use your own chain or cord, as a chain/cord is not included. Send us your design when you order and we make it for you.\n\nWant it double-sided? Contact us at yegprintss@gmail.com.",
       details:[
         ["Price","One-sided $15 · Double-sided $20"],
         ["Design","The Punjab design shown in the photo — or your own design, sent to us when you order"],
