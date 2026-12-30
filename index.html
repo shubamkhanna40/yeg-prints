@@ -276,6 +276,8 @@
   .delivery-note.unlocked{background:var(--green-bg);color:var(--green)}
   .pay-box{border-radius:12px;padding:12px 14px;font-size:.92rem;line-height:1.6;margin:12px 0 2px;background:var(--surface-2);color:var(--ink)}
   .pay-box a{color:var(--orange-dark);font-weight:700;word-break:break-all}
+  .pay-box ol{margin:6px 0 0;padding-left:20px}
+  .pay-box li{margin:3px 0}
   
   .sheet input.field-error,.sheet textarea.field-error{border-color:#c0392b;box-shadow:0 0 0 2px rgba(192,57,43,.25)}
   .field-msg{color:#c0392b;font-size:.86rem;font-weight:700;margin:6px 0 0;display:none}
@@ -1045,7 +1047,14 @@
   <p class="total-note" id="total-note"></p>
   <p class="delivery-note" id="request-note" hidden></p>
   <p class="delivery-note" id="sheet-delivery" hidden></p>
-  <div class="pay-box"><strong>Pay first — Interac e-Transfer only:</strong> tap the orange <strong>Pay</strong> button below and a payment page opens with step-by-step instructions — who to add, the email to pay, and your exact total. Autodeposit is on, so the money lands automatically. After you pay, upload your payment screenshot on that page and tap <strong>Done — that tap automatically sends your order to us instantly</strong>, so we get it even if you don't send a message afterwards. Your photo file (for custom items) and payment screenshot are sent with your order when you tap Done. Once your payment is confirmed, you'll get a “Thank you for your order” email. When your order is ready, you'll get a “Your order is ready” email — under $50 it gives you the pickup address (607 30 St SW, Edmonton, AB T6X 3M3); at $50 or more it confirms delivery that day or the next day.</div>
+  <div class="pay-box"><strong>Pay first — Interac e-Transfer only:</strong>
+    <ol>
+      <li>Tap the blue <strong>Pay</strong> button — the payment page shows who to add, the email to pay, and your exact total.</li>
+      <li>Send the e-Transfer — autodeposit is on, so it lands automatically.</li>
+      <li>Upload your payment screenshot on that page and tap <strong>Done</strong> — that sends your order to us instantly. (Your photo for custom items goes with it.)</li>
+      <li>You'll get a “Thank you for your order” email once payment is confirmed, and a “Your order is ready” email when it's ready — under $50 it has the pickup address; $50 or more is delivered that day or the next.</li>
+    </ol>
+  </div>
 
   <label for="cust-name">Your name <span class="req">* required</span></label>
   <input id="cust-name" type="text" autocomplete="name" placeholder="So we know who the order is for" />
