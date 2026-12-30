@@ -324,6 +324,9 @@
   .dialog{position:fixed;left:0;right:0;bottom:0;z-index:56;background:var(--surface);border-radius:22px 22px 0 0;max-height:88vh;overflow:auto;padding:20px 18px calc(20px + var(--bottom-pad));display:none;box-shadow:0 -12px 40px rgba(0,0,0,.3)}
   .dialog.open{display:block}
   @media(min-width:700px){.dialog{left:50%;right:auto;transform:translateX(-50%);width:520px}}
+  .overlay.fifty{z-index:65}
+  .dialog.fifty{z-index:66}
+  .dialog.fifty .btn-pay{margin-top:4px}
   .dialog h2{margin:0 28px 4px 0;font-size:1.25rem}
   .dialog .hint{color:var(--muted);font-size:.9rem;margin:0 0 14px;line-height:1.5}
   .dialog .close{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);font-size:1.2rem;color:var(--ink)}
@@ -1119,6 +1122,17 @@
   <p class="hint" id="upsell-sub">Orders of $50 or more are delivered in Edmonton — the day your order is ready, or the next day. Add one of these to reach $50:</p>
   <div id="upsell-items"></div>
   <button type="button" class="btn-continue" id="upsell-continue">Continue without adding</button>
+</div>
+
+<!-- $50 check popup: shown at the photo-upload confirm and again at the Pay step, before the payment page -->
+<div class="overlay fifty" id="fifty-overlay"></div>
+<div class="dialog fifty" id="fifty-dialog" role="dialog" aria-modal="true" aria-labelledby="fifty-h">
+  <button type="button" class="close" id="fifty-close" aria-label="Close">×</button>
+  <h2 id="fifty-h"></h2>
+  <p class="upsell-away" id="fifty-away"></p>
+  <p class="hint" id="fifty-sub"></p>
+  <button type="button" class="btn-pay" id="fifty-continue">Continue</button>
+  <button type="button" class="btn-continue" id="fifty-more">Add more items first</button>
 </div>
 
 <!-- Product detail view — full-screen, opened from a card's photo, name or Details button -->
@@ -1998,6 +2012,9 @@
       toast("Each item needs its own photo — " + missing + " more to choose");
       return;
     }
+    showFifty(cartTotal() + PRODUCTS[customTarget].price * pendingSlots.length, doCustomAdd);
+  });
+  function doCustomAdd(){
     var n = pendingSlots.length;
     var arr = slotsFor(customTarget);
     pendingSlots.forEach(function(s){ arr.push(s); });
@@ -2007,7 +2024,7 @@
     syncSlots(customTarget);
     refreshBar(); closeCustomize();
     toast(PRODUCTS[customTarget].name.replace(" (made to order)", "") + " added — " + n + (n === 1 ? " photo" : " photos") + " attached");
-  });
+  }
 
   // idea chips
   document.querySelectorAll("[data-idea]").forEach(function(chip){
@@ -2081,6 +2098,39 @@
   document.getElementById("upsell-close").addEventListener("click", closeUpsell);
   upsellOverlay.addEventListener("click", closeUpsell);
   document.getElementById("upsell-continue").addEventListener("click", function(){ closeUpsell(); openSheet(); });
+
+  // ---- $50 check popups (Shub, Dec 29, 2026): pop at the photo-upload
+  // confirm and again at the Pay step, before the payment page. Under $50
+  // they carry the "add $X more to get it delivered for free" nudge; at $50+
+  // they announce free delivery PLUS a free gift. Continue runs the action
+  // the customer was in the middle of; "Add more items first" cancels it.
+  var fiftyDialog = document.getElementById("fifty-dialog"), fiftyOverlay = document.getElementById("fifty-overlay");
+  var fiftyProceed = null;
+  function showFifty(total, proceed){
+    var away = DELIVERY_MIN - total;
+    var hEl = document.getElementById("fifty-h"), aEl = document.getElementById("fifty-away"), sEl = document.getElementById("fifty-sub");
+    var contBtn = document.getElementById("fifty-continue");
+    if (away > 0){
+      hEl.textContent = "Want it delivered for free?";
+      aEl.textContent = "Add " + money(away) + " more to get it delivered for free";
+      sEl.textContent = "Orders of $50 or more get FREE delivery in Edmonton — plus a FREE GIFT from us. Your order is " + money(total) + " right now: add a little more to unlock both, or continue and pick up in Edmonton instead.";
+      contBtn.textContent = "Continue without adding";
+    } else {
+      hEl.textContent = "🎉 Free delivery + a free gift!";
+      aEl.textContent = "Your order is " + money(total) + " — you've passed $50";
+      sEl.textContent = "Orders of $50 or more are delivered FREE in Edmonton — the day your order is ready, or the next day — and we'll add a FREE GIFT from us to your order. 🎁";
+      contBtn.textContent = "Continue";
+    }
+    fiftyProceed = proceed;
+    fiftyDialog.classList.add("open"); fiftyOverlay.classList.add("open");
+  }
+  function closeFifty(){ fiftyDialog.classList.remove("open"); fiftyOverlay.classList.remove("open"); fiftyProceed = null; }
+  document.getElementById("fifty-continue").addEventListener("click", function(){
+    var p = fiftyProceed; closeFifty(); if (p) p();
+  });
+  document.getElementById("fifty-more").addEventListener("click", closeFifty);
+  document.getElementById("fifty-close").addEventListener("click", closeFifty);
+  fiftyOverlay.addEventListener("click", closeFifty);
   document.getElementById("open-sheet").addEventListener("click", function(){
     if (cartCount() > 0 && cartTotal() < DELIVERY_MIN) openUpsell();
     else openSheet();
@@ -2358,7 +2408,7 @@
   document.getElementById("pay-etransfer").addEventListener("click", function(){
     if (cartCount() === 0){ toast("Your order is empty — add something first"); return; }
     if (!validateOrder()) return;
-    openPayPage();
+    showFifty(cartTotal(), openPayPage);
   });
   document.getElementById("pay-back").addEventListener("click", closePayPage);
   document.getElementById("copy-name").addEventListener("click", function(){
