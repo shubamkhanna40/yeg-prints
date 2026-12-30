@@ -351,6 +351,10 @@
   .photo-name{font-size:.9rem;font-weight:700;margin:10px 0 0;word-break:break-all}
   .custom-slot{margin-top:16px}
   .custom-slot .slot-label{font-weight:800;margin:0 0 8px}
+  .base-name-toggle{display:flex;align-items:center;gap:9px;font-weight:700;margin-top:14px;cursor:pointer}
+  .base-name-toggle input{width:20px;height:20px;accent-color:var(--navy-2);flex:none}
+  .base-name-input{width:100%;box-sizing:border-box;margin-top:9px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+  .addon-note{font-size:.92rem;font-weight:700;color:var(--navy-2);margin:12px 0 0}
   .dialog .btn-add{width:100%;margin-top:16px}
   .dialog .btn-add:disabled{background:var(--surface-2);color:var(--muted)}
   .btn-customize{width:100%;background:var(--navy);color:#fff;border:0;border-radius:12px;font-weight:800;font-size:1rem;padding:13px 18px;margin-top:14px;min-height:50px}
@@ -706,6 +710,7 @@
         <h3 data-detail="photo-lamp">Your photo, printed into a glowing moon</h3>
         <p class="xmas-note">Custom pieces take 3–6 days to make.</p>
         <p class="custom-note">📷 Send us your photo — we print it into the moon</p>
+        <p class="custom-note">✍️ Optional: add a name to the base — +$5</p>
         <div class="buy-row">
           <div class="stepper" aria-label="Quantity for Custom Moon Photo Lamp">
             <button type="button" data-step="photo-lamp" data-dir="-1" aria-label="One less">−</button>
@@ -1406,6 +1411,28 @@
     photoSlots[id] = [];
     delete designChoice[id];
   }
+  // Moon Photo Lamp add-on (Shub, Dec 30, 2026): "Add a name to the base"
+  // for +$5 per lamp. baseNames[i] holds the name for lamp unit i+1 in the
+  // cart, or null when that lamp has no name on its base. Kept parallel to
+  // photoSlots["photo-lamp"] and synced to the cart quantity, exactly like
+  // the photo slots.
+  var BASE_NAME_PRICE = 5;
+  var baseNames = [];
+  function syncBaseNames(){
+    var q = cart["photo-lamp"] || 0;
+    while (baseNames.length > q) baseNames.pop();
+    while (baseNames.length < q) baseNames.push(null);
+    return baseNames;
+  }
+  function baseNameCount(){ return baseNames.filter(function(n){ return !!n; }).length; }
+  function baseNamesTotal(){ return baseNameCount() * BASE_NAME_PRICE; }
+  function baseNamesText(){
+    if (!cart["photo-lamp"]) return "";
+    syncBaseNames();
+    var parts = [];
+    baseNames.forEach(function(n, i){ parts.push("Lamp " + (i + 1) + ": " + (n ? "\"" + n + "\" (+$5)" : "no name on base")); });
+    return parts.join("; ");
+  }
   // Design choice per customizable cart line: "own" — the customer sends
   // their own design/photo, so an upload is required — or "photo" — the
   // design shown in the product photo, so no upload is needed. Only the
@@ -1563,6 +1590,7 @@
     var t = 0; for (var k in cart){ var p = PRODUCTS[k]; if (p && p.price) t += p.price * cart[k]; }
     for (var r in reqCart){ var rp = PRODUCTS[r]; if (rp && rp.price) t += rp.price * reqCart[r]; }
     t += nameLines.length * NK_PRICE;
+    t += baseNamesTotal();
     return t;
   }
   // Sold-out state REMOVED (Shub, Dec 30, 2026): "Never say sold out when
@@ -1653,11 +1681,21 @@
             : "Photos: " + qty + " needed — one per item");
         row.querySelector(".li-name").appendChild(photoLine);
       }
+      if (id === "photo-lamp"){
+        syncBaseNames();
+        var named = [];
+        baseNames.forEach(function(n, i){ if (n) named.push("lamp " + (i + 1) + " “" + n + "”"); });
+        if (named.length){
+          var bnLine = document.createElement("small");
+          bnLine.textContent = "Name on base (+$5 each): " + named.join(", ");
+          row.querySelector(".li-name").appendChild(bnLine);
+        }
+      }
       row.querySelector("output").textContent = qty;
       var btns = row.querySelectorAll(".stepper button");
       btns[0].addEventListener("click", function(){ changeQty(id, -1); });
       btns[1].addEventListener("click", function(){ changeQty(id, 1); });
-      row.querySelector(".remove").addEventListener("click", function(){ delete cart[id]; if (CUSTOMIZABLE[id]) clearPhotos(id); refreshBar(); renderSheet(); });
+      row.querySelector(".remove").addEventListener("click", function(){ delete cart[id]; if (CUSTOMIZABLE[id]) clearPhotos(id); if (id === "photo-lamp") baseNames = []; refreshBar(); renderSheet(); });
       box.appendChild(row);
     });
     customLines.forEach(function(line, idx){
@@ -1743,6 +1781,7 @@
         var busy = !!(slot && slot.processing);
         var small = row.querySelector(".u-name small");
         small.textContent = busy ? "Preparing photo…" : (has ? "Photo: " + slot.name : "No photo yet — required");
+        if (id === "photo-lamp"){ syncBaseNames(); if (baseNames[idx]) small.textContent += " · Name on base: “" + baseNames[idx] + "” (+$5)"; }
         small.classList.toggle("ok", has);
         var btn = row.querySelector("button");
         btn.textContent = busy ? "Preparing…" : (has ? "Change" : "Upload photo");
@@ -1772,8 +1811,8 @@
       return;
     }
     cart[id] = (cart[id] || 0) + d;
-    if (cart[id] <= 0){ delete cart[id]; if (CUSTOMIZABLE[id]) clearPhotos(id); }
-    else if (CUSTOMIZABLE[id]) syncSlots(id); // fewer units drop their extra photo slots; more units add empty ones
+    if (cart[id] <= 0){ delete cart[id]; if (CUSTOMIZABLE[id]) clearPhotos(id); if (id === "photo-lamp") baseNames = []; }
+    else if (CUSTOMIZABLE[id]){ syncSlots(id); if (id === "photo-lamp") syncBaseNames(); } // fewer units drop their extra photo slots; more units add empty ones
     refreshBar(); renderSheet();
   }
   function changeReqQty(id, d){
@@ -1939,10 +1978,19 @@
   var customConfirm = document.getElementById("custom-confirm");
   var customTarget = "photo-lamp";
   var pendingSlots = []; // one entry per unit being added: {name, file, url} or null
+  // Parallel to pendingSlots, Moon Lamp only: the base name chosen for each
+  // unit being added — a string ("" while still blank) or null for no add-on.
+  var pendingBaseNames = [];
+  function pendingBaseAddonsTotal(){
+    return pendingBaseNames.filter(function(n){ return n !== null && n !== undefined; }).length * BASE_NAME_PRICE;
+  }
+  function pendingBaseNamesBlank(){
+    return pendingBaseNames.some(function(n){ return n !== null && n !== undefined && !String(n).trim(); });
+  }
   function pendingFilled(){ return pendingSlots.filter(function(s){ return !!(s && s.name); }).length; }
   function updateCustomConfirm(){
-    customConfirm.disabled = pendingFilled() < pendingSlots.length;
-    customConfirm.textContent = "Add to my order — " + money(PRODUCTS[customTarget].price * pendingSlots.length);
+    customConfirm.disabled = pendingFilled() < pendingSlots.length || pendingBaseNamesBlank();
+    customConfirm.textContent = "Add to my order — " + money(PRODUCTS[customTarget].price * pendingSlots.length + (customTarget === "photo-lamp" ? pendingBaseAddonsTotal() : 0));
   }
   function renderCustomSlots(){
     var box = document.getElementById("custom-slots");
@@ -1985,18 +2033,49 @@
         nm.className = "photo-name"; nm.textContent = "Photo: " + slot.name;
         wrap.appendChild(nm);
       }
+      if (customTarget === "photo-lamp"){
+        var bn = pendingBaseNames[i];
+        var tog = document.createElement("label"); tog.className = "base-name-toggle";
+        var cbx = document.createElement("input"); cbx.type = "checkbox"; cbx.checked = bn !== null && bn !== undefined;
+        var togTxt = document.createElement("span"); togTxt.textContent = "Add a name to the base — +$5";
+        tog.appendChild(cbx); tog.appendChild(togTxt);
+        cbx.addEventListener("change", function(){
+          pendingBaseNames[i] = cbx.checked ? (typeof pendingBaseNames[i] === "string" ? pendingBaseNames[i] : "") : null;
+          renderCustomSlots(); updateCustomConfirm();
+          if (cbx.checked){
+            var wrapEl = box.children[i];
+            var inp = wrapEl ? wrapEl.querySelector(".base-name-input") : null;
+            if (inp) inp.focus();
+          }
+        });
+        wrap.appendChild(tog);
+        if (cbx.checked){
+          var nameIn = document.createElement("input");
+          nameIn.type = "text"; nameIn.className = "base-name-input";
+          nameIn.placeholder = "Name to print on the base";
+          nameIn.maxLength = 30;
+          nameIn.value = bn || "";
+          nameIn.setAttribute("aria-label", "Name to print on the base of lamp " + (i + 1));
+          nameIn.addEventListener("input", function(){
+            pendingBaseNames[i] = nameIn.value;
+            updateCustomConfirm();
+          });
+          wrap.appendChild(nameIn);
+        }
+      }
       box.appendChild(wrap);
     });
   }
   function discardPending(){
     pendingSlots.forEach(function(s){ if (s && s.url) URL.revokeObjectURL(s.url); });
     pendingSlots = [];
+    pendingBaseNames = [];
   }
   function openCustomize(id){
     customTarget = CUSTOMIZABLE[id] ? id : "photo-lamp";
     discardPending();
     var n = pickQty[customTarget] || 1;
-    for (var i = 0; i < n; i++) pendingSlots.push(null);
+    for (var i = 0; i < n; i++){ pendingSlots.push(null); pendingBaseNames.push(null); }
     document.getElementById("custom-dialog-h").textContent = CUSTOM_TITLES[customTarget];
     var hint = CUSTOM_HINTS[customTarget];
     if ((cart[customTarget] || 0) > 0) hint += " You already have " + cart[customTarget] + " in your order — these photos are for the new " + (n === 1 ? "one" : String(n)) + ".";
@@ -2022,16 +2101,21 @@
       toast("Each item needs its own photo — " + missing + " more to choose");
       return;
     }
-    showFifty(cartTotal() + PRODUCTS[customTarget].price * pendingSlots.length, doCustomAdd);
+    showFifty(cartTotal() + PRODUCTS[customTarget].price * pendingSlots.length + (customTarget === "photo-lamp" ? pendingBaseAddonsTotal() : 0), doCustomAdd);
   });
   function doCustomAdd(){
     var n = pendingSlots.length;
     var arr = slotsFor(customTarget);
     pendingSlots.forEach(function(s){ arr.push(s); });
     pendingSlots = []; // the files and preview URLs now belong to the cart slots
+    if (customTarget === "photo-lamp"){
+      pendingBaseNames.forEach(function(nm){ baseNames.push(typeof nm === "string" ? nm.trim() : null); });
+      pendingBaseNames = [];
+    }
     cart[customTarget] = (cart[customTarget] || 0) + n;
     designChoice[customTarget] = "own"; // added through the upload flow
     syncSlots(customTarget);
+    if (customTarget === "photo-lamp") syncBaseNames();
     refreshBar(); closeCustomize();
     toast(PRODUCTS[customTarget].name.replace(" (made to order)", "") + " added — " + n + (n === 1 ? " photo" : " photos") + " attached");
   }
@@ -2198,7 +2282,7 @@
     var lines = ["Hi YEG Prints! I'd like to order:"];
     Object.keys(cart).forEach(function(id){
       var p = PRODUCTS[id];
-      lines.push("• " + cart[id] + " × " + p.name + (p.price ? " — " + money(p.price * cart[id]) : " (price to confirm)"));
+      lines.push("• " + cart[id] + " × " + p.name + (p.price ? " — " + money(p.price * cart[id] + (id === "photo-lamp" ? baseNamesTotal() : 0)) : " (price to confirm)"));
       if (CUSTOMIZABLE[id]){
         if (choiceOf(id) === "photo"){
           lines.push("   Design choice: The one in the photo — no design upload");
@@ -2206,6 +2290,10 @@
           var pnames = slotsFor(id).map(function(s){ return s ? s.name : "MISSING"; });
           lines.push("   Design choice: My own design — sent with my order");
           lines.push("   Photos (" + pnames.length + "): " + pnames.join(", ") + " — sent with my order");
+        }
+        if (id === "photo-lamp"){
+          syncBaseNames();
+          baseNames.forEach(function(n, i){ if (n) lines.push("   Name on base — lamp " + (i + 1) + ": \"" + n + "\" (+$5)"); });
         }
       }
     });
@@ -2321,6 +2409,7 @@
     fd.append("postal_code", cartTotal() >= DELIVERY_MIN ? (postal || "") : "");
     fd.append("customer_note", note || "");
     fd.append("photo_filenames", photoFilenamesText());
+    fd.append("base_names", baseNamesText());
     fd.append("design_choices", designChoicesText());
     fd.append("name_keychain_designs", nameLines.length ? nameLines.map(function(l){ return "Name-shaped \"" + l.name + "\" — Base colour: " + l.bg + ", Text colour: " + l.text + ", Font: " + l.font; }).join("; ") : "");
     fd.append("payment_screenshot_filename", proofName || "");
@@ -2476,6 +2565,7 @@
     customLines = [];
     nameLines = [];
     Object.keys(photoSlots).forEach(function(id){ clearPhotos(id); });
+    baseNames = [];
     proofSeq++; // cancel any screenshot still being prepared
     proofName = ""; proofFile = null;
     if (proofUrl){ URL.revokeObjectURL(proofUrl); proofUrl = ""; }
@@ -2817,11 +2907,12 @@
         { src:"assets/photo-lamp-3.webp", alt:"The same real customer's Custom Moon Photo Lamp unlit on its black base — the white moon with the photo relief visible in daylight", caption:"A real customer's lamp — unlit" },
         { src:"assets/photo-lamp-4.webp", alt:"Another real customer's Custom Moon Photo Lamp glowing in the dark — a family photo of four people glowing across the moon's surface, its power cord coiled in front", caption:"Another real customer's lamp — lit" }
       ],
-      desc:"Send a favourite photo and it gets printed into a glowing round moon lamp, 15 cm tall — your picture appears across the moon when the light turns on. Dark round base with an LED light. A great gift for family, anniversaries, and birthdays.",
+      desc:"Send a favourite photo and it gets printed into a glowing round moon lamp, 15 cm tall — your picture appears across the moon when the light turns on. Dark round base with an LED light. A great gift for family, anniversaries, and birthdays. Want a name on the base? Add it for +$5 when you choose your photo.",
       details:[
         ["Size","15 cm tall moon lamp"],
         ["What's included","Moon lamp with your photo printed across the surface, on a dark round base with an LED light"],
         ["Photo","One photo per lamp — ordering 2 lamps means choosing 2 photos"],
+        ["Name on base","Optional — add a name to the base for +$5 per lamp; you'll type it when you add your photo"],
         ["Prep time","3 to 6 days to prepare"],
         ["Made","Printed in Edmonton"]
       ],
@@ -3629,6 +3720,12 @@
       cb.textContent = d.customizeLabel;
       cb.addEventListener("click", function(){ closeDetail(); openCustomize(pid); });
       buy.appendChild(cb);
+      if (pid === "photo-lamp"){
+        var an = document.createElement("p");
+        an.className = "addon-note";
+        an.textContent = "✍️ Optional: add a name to the base — +$5 per lamp (you'll type it when you add your photo)";
+        buy.appendChild(an);
+      }
       var rowC = document.createElement("div"); rowC.className = "buy-row";
       rowC.appendChild(makeDetailStepper(pid));
       var addC = document.createElement("button"); addC.type = "button"; addC.className = "btn-add";
