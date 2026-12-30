@@ -1563,26 +1563,9 @@
   function isSoldOut(id){
     return false;
   }
+  // Kept as a no-op stub: the stock/sold-out painting it used to do was
+  // removed with the sold-out state itself (Shub, Dec 30, 2026).
   function paintFigurineCards(){
-    Object.keys(PRODUCTS).forEach(function(id){
-      var p = PRODUCTS[id];
-      if (!p || !p.stock) return;
-      var out = isSoldOut(id);
-      var line = document.querySelector('[data-stock-line="' + id + '"]');
-      if (line){
-        line.textContent = out ? "Sold out" : p.stock + " in stock";
-        line.classList.toggle("out", out);
-      }
-      var addBtn = document.querySelector('[data-add="' + id + '"]');
-      var reqBtn = document.querySelector('[data-request="' + id + '"]');
-      if (addBtn){
-        addBtn.hidden = out;
-        var row = addBtn.closest(".buy-row");
-        var stepper = row ? row.querySelector(".stepper") : null;
-        if (stepper) stepper.style.display = out ? "none" : "";
-      }
-      if (reqBtn) reqBtn.hidden = !out;
-    });
   }
   function hasUnpriced(){
     for (var k in cart){ if (PRODUCTS[k] && !PRODUCTS[k].price) return true; }
@@ -2091,19 +2074,12 @@
       var row = document.createElement("div"); row.className = "upsell-row";
       row.innerHTML = '<div class="u-name"><span></span><small></small></div><span class="u-price"></span><button type="button">Add</button>';
       row.querySelector(".u-name span").textContent = p.name.replace(" (made to order)", "");
-      row.querySelector(".u-name small").textContent = isSoldOut(id)
-        ? "Sold out — request it, printed to order"
-        : (cart[id] ? cart[id] + " already in your order" : "Made to order in Edmonton");
+      row.querySelector(".u-name small").textContent =
+        cart[id] ? cart[id] + " already in your order" : "Made to order in Edmonton";
       row.querySelector(".u-price").textContent = money(p.price);
       var uBtn = row.querySelector("button");
-      uBtn.textContent = isSoldOut(id) ? "Request" : "Add";
+      uBtn.textContent = "Add";
       uBtn.addEventListener("click", function(){
-        if (isSoldOut(id)){
-          reqCart[id] = (reqCart[id] || 0) + 1;
-          refreshBar(); renderUpsell();
-          toast(p.name + " added as a request — printed to order");
-          return;
-        }
         cart[id] = (cart[id] || 0) + 1;
         refreshBar(); renderUpsell();
         toast(p.name + " added to your order");
