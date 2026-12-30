@@ -316,6 +316,17 @@
   .empty{color:var(--muted);text-align:center;padding:18px 0 6px}
 
   .toast{position:fixed;left:50%;transform:translate(-50%,10px);bottom:calc(132px + var(--bottom-pad));z-index:80;background:var(--navy);color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;font-size:.92rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s ease}
+  /* Floating cart button (Dec 30, 2026, Shub's ask): small, round, on screen
+     all the time — home and product pages alike — above the sticky order bar.
+     Tapping it opens the order sheet, where quantities can be changed and
+     items removed. It steps aside (fades out) while the sheet, a dialog, the
+     payment page or the photo viewer is open over it. */
+  .cart-fab{position:fixed;right:16px;bottom:calc(136px + var(--bottom-pad));z-index:75;width:56px;height:56px;border-radius:50%;border:2px solid var(--navy-2);background:#fff;color:var(--navy-2);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(20,74,117,.30);cursor:pointer;padding:0;transition:opacity .25s ease,transform .13s ease}
+  .cart-fab:active{transform:scale(.94)}
+  .cart-fab svg{width:27px;height:27px;display:block}
+  .cart-fab .fab-badge{position:absolute;top:-6px;right:-6px;min-width:23px;height:23px;border-radius:999px;background:var(--navy-2);color:#fff;font-size:.78rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px;border:2px solid #fff}
+  .cart-fab .fab-badge[hidden]{display:none}
+  body:has(.sheet.open) .cart-fab,body:has(.dialog.open) .cart-fab,body:has(#pay-page.open) .cart-fab,body:has(#thanks-page.open) .cart-fab,body:has(.viewer.open) .cart-fab{opacity:0;pointer-events:none}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
   /* ---------- dialogs (customize + upsell) ---------- */
@@ -1017,6 +1028,12 @@
   </div>
 </div>
 
+<!-- Floating cart button: always visible; opens the order sheet -->
+<button type="button" class="cart-fab" id="cart-fab" aria-label="View your order">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12h10.4l2.2-9.5H6"/></svg>
+  <span class="fab-badge" id="fab-badge" hidden>0</span>
+</button>
+
 <!-- Order sheet -->
 <div class="sheet-backdrop" id="backdrop"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
@@ -1615,6 +1632,8 @@
     }
     lastBarSig = barSig;
     paintFigurineCards();
+    var fabBadge = document.getElementById("fab-badge");
+    if (fabBadge){ fabBadge.textContent = n; fabBadge.hidden = n === 0; }
   }
 
   function renderSheet(){
@@ -2134,6 +2153,16 @@
   document.getElementById("open-sheet").addEventListener("click", function(){
     if (cartCount() > 0 && cartTotal() < DELIVERY_MIN) openUpsell();
     else openSheet();
+  });
+  // Floating cart button: same order sheet as the sticky bar's button, but
+  // reachable from anywhere — including a product page, which it closes
+  // first so the sheet doesn't open underneath it.
+  document.getElementById("cart-fab").addEventListener("click", function(){
+    if (detailPage.classList.contains("open")) closeDetail();
+    document.querySelectorAll(".page-view.open").forEach(function(pv){
+      if (pv.id !== "pay-page" && pv.id !== "thanks-page") pv.classList.remove("open");
+    });
+    openSheet();
   });
   document.getElementById("close-sheet").addEventListener("click", closeSheet);
   backdrop.addEventListener("click", closeSheet);
